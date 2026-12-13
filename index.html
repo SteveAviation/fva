@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finnair Virtual · Crew Center</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.66 1.2L12.34 1.2A0.27 0.27 0 0 1 12.61 1.4A14.81 14.81 0 0 0 22.6 11.39A0.27 0.27 0 0 1 22.8 11.66L22.8 12.34A0.27 0.27 0 0 1 22.6 12.61A14.81 14.81 0 0 0 12.61 22.6A0.27 0.27 0 0 1 12.34 22.8L11.66 22.8A0.27 0.27 0 0 1 11.39 22.6A14.81 14.81 0 0 0 1.4 12.61A0.27 0.27 0 0 1 1.2 12.34L1.2 11.66A0.27 0.27 0 0 1 1.4 11.39A14.81 14.81 0 0 0 11.39 1.4A0.27 0.27 0 0 1 11.66 1.2Z"/></symbol>
+  <symbol id="i-lc" viewBox="0 0 24 24"><path d="M12 2l10 10-10 10L2 12z"/><path d="M12 8l4 4-4 4-4-4z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 004 0"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 019.5 3.5a8.5 8.5 0 1011 11z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+</defs></svg>
+
+<header>
+  <div class="bar">
+    <a class="logo" href="#"><img alt="Finnair Virtual" src="assets/logo.png"></a>
+    <div class="stats">
+      <div><svg class="star"><use href="#i-star"/></svg><span class="num v-ap">0</span><span class="unit">AP</span></div>
+      <div><svg class="lc"><use href="#i-lc"/></svg><span class="num v-lc">0</span><span class="unit">LC</span></div>
+    </div>
+    <button class="pirep" type="button" data-pirep>File PIREP</button>
+    <div class="clock"><i></i><span id="t">12:29:53</span><small>z</small></div>
+    <div class="icons">
+      <button class="btn" id="bell" type="button" aria-label="Notifications"><svg><use href="#i-bell"/></svg></button>
+      <button class="btn" id="mode" type="button" aria-label="Toggle dark mode"><svg><use href="#i-moon"/></svg></button>
+      <button class="user" id="u" type="button" aria-label="Account" aria-expanded="false"><span class="nm v-name">Pilot</span><svg><use href="#i-down"/></svg></button>
+      <button class="btn" id="mb" type="button" aria-label="Menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <div class="prog"><span id="prog"></span></div>
+</header>
+
+<main id="v-dashboard" hidden>
+  <section class="hero">
+    <p class="eyebrow">Welcome back, Captain</p>
+    <h1>Finnair</h1>
+    <div class="chips"><span class="chip"><i></i>Rank <span class="v-rankn">1</span> · <span class="v-rank">Aurora</span></span><span class="chip o v-lic">None licence</span></div>
+    <div class="panel">
+      <div class="lbl">Aurora Points · <span class="v-tier">Classic</span></div>
+      <div class="big"><svg><use href="#i-star"/></svg><span class="v-ap">0</span></div>
+      <hr>
+      <div class="lcr"><svg><use href="#i-lc"/></svg><b class="v-lc">0</b>Logistic Coins</div>
+      <p class="sig" id="nt">2,500 AP to Signature</p>
+    </div>
+    <div class="rank"><span class="v-rank">Aurora</span><span id="rr">75h to <b>Polaris</b></span></div>
+    <div class="track"><span id="rb"></span></div>
+  </section>
+  <div class="grid">
+    <div class="stat"><p>Flight time</p><strong class="v-time">0h 00m</strong></div>
+    <div class="stat"><p>PIREPs filed</p><strong class="v-count">0</strong></div>
+    <div class="stat"><p>Last PIREP</p><strong class="v-ago">None yet</strong><em class="v-date">File your first PIREP</em></div>
+    <div class="stat"><p>Next rank</p><strong class="v-next">Polaris</strong><em class="v-togo">75h to go</em></div>
+  </div>
+</main>
+
+<main class="pad" id="v-login" hidden>
+  <p class="kick">Crew Centre</p>
+  <h2 class="pg">Pilot sign-in</h2>
+  <p class="lead">Sign in with your Infinite Flight Community username to reach your flight deck.</p>
+  <form class="lf" id="lf" novalidate>
+    <input name="user" placeholder="IFC username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="IFC username">
+    <input name="pass" type="password" placeholder="Passcode" autocomplete="current-password" aria-label="Passcode">
+    <button class="go" type="submit">Sign in</button>
+    <p class="err" id="lerr" role="alert"></p>
+  </form>
+  <p class="help">No account yet? Run <code>/register</code> in our Discord server to create one, then sign in here with the same username and passcode. Forgot it? Use <code>/passcode</code> in Discord.</p>
+</main>
+
+<main id="v-ranks" hidden>
+  <p class="kick">Progression</p>
+  <h2 class="pg">The rank ladder</h2>
+  <p class="lead">Nine ranks from Aurora to Luminary. Every verified hour banks toward the next. The final three are exclusive ranks with special perks and privileges.</p>
+  <div id="ladder"></div>
+  <section class="panelc"><h3>Pilot licences</h3><p class="sub">Unlock fleet access with Aurora Points.</p><div id="lic"></div></section>
+  <section class="panelc"><h3>Finnair Plus tiers</h3><p class="sub">Cosmetic status from your Aurora-Points balance.</p><div id="tiers"></div></section>
+</main>
+
+<main id="v-logbook" hidden>
+  <p class="kick">Flight history</p>
+  <h2 class="pg">Logbook</h2>
+  <p class="lead">Every report you have filed, newest first.</p>
+  <div class="lgs" id="lg"></div>
+</main>
+
+<main id="v-file-pirep" hidden>
+  <p class="kick">Pilot report</p>
+  <h2 class="pg">File a PIREP</h2>
+  <p class="lead">Log a completed flight. Approved reports credit toward your hours, rank and Aurora-Points balance.</p>
+  <form class="fp" id="fp">
+    <label>Flight no.<input name="flightNo" placeholder="AY15" maxlength="8" autocomplete="off" required></label>
+    <label>From (ICAO)<input name="dep" placeholder="EFHK" maxlength="4" pattern="[A-Za-z]{4}" autocomplete="off" required></label>
+    <label>To (ICAO)<input name="arr" placeholder="KJFK" maxlength="4" pattern="[A-Za-z]{4}" autocomplete="off" required></label>
+    <label>Aircraft<select name="aircraft" required><option value="">Select aircraft…</option></select></label>
+    <label>Hours<input name="h" type="number" inputmode="numeric" min="0" max="99" placeholder="9"></label>
+    <label>Minutes<input name="m" type="number" inputmode="numeric" min="0" max="59" placeholder="05"></label>
+    <label>Flight type<select name="type"><option value="casual">Casual</option><option value="career">Career</option><option value="cargo">Cargo</option></select></label>
+    <label>Fuel used (kg)<input name="fuel" type="number" inputmode="numeric" min="0" placeholder="64800"></label>
+    <label>Event code (optional)<select name="event"><option value="">None</option></select></label>
+    <label>Remarks<textarea name="remarks" placeholder="Anything notable about the flight…" maxlength="500"></textarea></label>
+    <p class="note" id="fnote"></p>
+  </form>
+  <section class="rw">
+    <div class="rwh"><div class="lbl">Estimated reward</div><strong id="rwb">Flight time only</strong><small id="rws">— · Casual mode</small></div>
+    <div class="rwr"><span>Aurora Points</span><b id="rwa">—</b></div>
+    <div class="rwr"><span>Logistic Coins</span><b id="rwl">—</b></div>
+    <div class="rwr"><span>Rank hours</span><b id="rwt">—</b></div>
+  </section>
+  <button class="go fpgo" type="submit" form="fp">Submit PIREP</button>
+  <p class="err" id="perr" role="alert"></p>
+  <p class="fnote">Cargo flights are paid in Logistic Coins after review. Spotlight (2×) bonuses apply automatically to qualifying sectors.</p>
+</main>
+
+<footer class="foot"><div class="fin">
+  <b>Finnair Virtual</b>
+  <nav><a href="#ranks">Ranks</a><a href="#" data-soon>Routes</a><a href="#" data-soon>Leaderboard</a><a href="#" data-soon>Staff Centre</a></nav>
+  <p>Finnair Virtual is an independent virtual organisation for flight simulation. It is not affiliated with, endorsed by, or connected to Finnair Plc, the oneworld alliance, or Infinite Flight.</p>
+</div></footer>
+
+<div class="scrim" id="scrim"></div>
+
+<aside class="glass" id="menu" aria-label="Menu">
+  <div class="m-top">
+    <div class="stats">
+      <div><svg class="star"><use href="#i-star"/></svg><span class="num v-ap">0</span><span class="unit">AP</span></div>
+      <div><svg class="lc"><use href="#i-lc"/></svg><span class="num v-lc">0</span><span class="unit">LC</span></div>
+    </div>
+    <button class="pirep sm" type="button" data-pirep>File PIREP</button>
+  </div>
+  <nav class="nav">
+    <a href="#dashboard" data-v="dashboard">Dashboard</a>
+    <a href="#logbook" data-v="logbook">Logbook</a>
+    <a href="#" data-soon>Routes</a>
+    <a href="#" data-soon>Fleet</a>
+    <a href="#ranks" data-v="ranks">Ranks</a>
+  </nav>
+  <div class="mfoot"><button class="reset" id="out" type="button">Sign out</button></div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

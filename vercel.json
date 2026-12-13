@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/rpc", "destination": "/api?route=rpc" },
+    { "source": "/api/discord", "destination": "/api?route=discord" },
+    { "source": "/api/setup", "destination": "/api?route=setup" }
+  ],
+  "functions": {
+    "api/index.js": { "includeFiles": "config.js" }
+  }
+}
