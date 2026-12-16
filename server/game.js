@@ -44,7 +44,7 @@ export function cleanPirep(i) {
   const remarks = String(i.remarks || '').trim().slice(0, 500);
   if (!/^[A-Z0-9-]{1,8}$/.test(flightNo)) return { error: 'Flight number must be 1-8 letters or digits, like AY15.' };
   if (!/^[A-Z]{4}$/.test(dep) || !/^[A-Z]{4}$/.test(arr)) return { error: 'Airports must be 4-letter ICAO codes, like EFHK.' };
-  if (!F.fleet.includes(aircraft)) return { error: 'Choose an aircraft from the fleet list.' };
+  if (!aircraft || aircraft.length > 80) return { error: 'Choose a registered aircraft.' };
   if (!TYPES.includes(type)) return { error: 'Flight type must be casual, career or cargo.' };
   if (!Number.isFinite(minutes) || minutes < 1 || minutes > 99 * 60 + 59) return { error: 'Enter a flight time between 1 minute and 99h 59m.' };
   if (fuel < 0 || fuel > 10000000) return { error: 'Fuel used is out of range.' };

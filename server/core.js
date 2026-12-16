@@ -82,6 +82,8 @@ export async function filePirep(pilotId, input, source) {
   const c = cleanPirep(input);
   if (c.error) return { error: c.error };
   const p = c.value, q = sql();
+  const aircraftRow = await q`SELECT id FROM aircraft WHERE lower(registration) = lower(${p.aircraft}) OR lower(model) = lower(${p.aircraft}) LIMIT 1`;
+  if (!aircraftRow.length) return { error: 'This aircraft is not in the active fleet. Ask an administrator to add it first.' };
   const t = await q`SELECT COALESCE(SUM(minutes), 0)::int AS m FROM pireps WHERE pilot_id = ${pilotId} AND status = 'approved'`;
   const rw = reward({ type: p.type, minutes: p.minutes, dep: p.dep, arr: p.arr, approvedMinutes: t[0].m });
   const r = await q.query(
@@ -125,4 +127,48 @@ export async function sessionFor(token) {
 }
 export async function endSession(token) {
   if (token) await sql()`DELETE FROM sessions WHERE token_hash = ${sha(token)}`;
+}
+
+// ---- fleet management ----
+export async function listAircraft() {
+  return sql().query(`SELECT a.id::text AS id, a.registration, a.model, a.location, a.status,
+    p.username AS assigned_to, a.assigned_pilot_id::text AS assigned_pilot_id
+    FROM aircraft a LEFT JOIN pilots p ON p.id = a.assigned_pilot_id ORDER BY a.registration ASC`);
+}
+export async function addAircraft(input) {
+  const registration = String(input.registration || '').trim().toUpperCase();
+  const model = String(input.model || '').trim();
+  const location = String(input.location || 'Unknown').trim().toUpperCase();
+  const status = String(input.status || 'AT HUB').toUpperCase();
+  if (!/^[A-Z0-9-]{2,12}$/.test(registration)) return { error: 'Registration must be 2-12 letters, numbers or hyphens.' };
+  if (!model || model.length > 80) return { error: 'Enter an aircraft model (max 80 characters).' };
+  if (!location || location.length > 80) return { error: 'Enter a current location (max 80 characters).' };
+  if (!['AT HUB','FERRY','IN FLIGHT','MAINTENANCE'].includes(status)) return { error: 'Invalid aircraft status.' };
+  try {
+    const rows = await sql()`INSERT INTO aircraft (registration, model, location, status) VALUES (${registration}, ${model}, ${location}, ${status}) RETURNING id::text AS id, registration, model, location, status`;
+    return { aircraft: rows[0] };
+  } catch (e) { if (e && e.code === '23505') return { error: 'That registration already exists.' }; throw e; }
+}
+export async function updateAircraft(input) {
+  const id = String(input.id || '');
+  const registration = String(input.registration || '').trim().toUpperCase();
+  const model = String(input.model || '').trim();
+  const location = String(input.location || '').trim().toUpperCase();
+  const status = String(input.status || '').toUpperCase();
+  if (!/^\d{1,18}$/.test(id) || !/^[A-Z0-9-]{2,12}$/.test(registration) || !model || model.length > 80 || !location || location.length > 80 || !['AT HUB','FERRY','IN FLIGHT','MAINTENANCE'].includes(status)) return { error: 'Check the aircraft details and try again.' };
+  try { const rows = await sql()`UPDATE aircraft SET registration=${registration}, model=${model}, location=${location}, status=${status}, updated_at=now() WHERE id=${id} RETURNING id::text AS id`; return rows.length ? { ok:true } : { error:'Aircraft not found.' }; }
+  catch(e) { if(e && e.code==='23505') return {error:'That registration already exists.'}; throw e; }
+}
+export async function deleteAircraft(id) {
+  if (!/^\d{1,18}$/.test(String(id))) return { error:'Aircraft not found.' };
+  const rows = await sql()`DELETE FROM aircraft WHERE id=${String(id)} RETURNING id`;
+  return rows.length ? {ok:true} : {error:'Aircraft not found.'};
+}
+export async function assignAircraft(registration, pilotId) {
+  const rows = await sql()`UPDATE aircraft SET assigned_pilot_id=${pilotId}, updated_at=now() WHERE lower(registration)=lower(${String(registration).trim()}) AND assigned_pilot_id IS NULL AND status IN ('AT HUB','FERRY') RETURNING registration`;
+  return rows.length ? {ok:true, registration:rows[0].registration} : {error:'Aircraft is unavailable or already assigned.'};
+}
+export async function releaseAircraft(registration, pilotId) {
+  const rows = await sql()`UPDATE aircraft SET assigned_pilot_id=NULL, updated_at=now() WHERE lower(registration)=lower(${String(registration).trim()}) AND assigned_pilot_id=${pilotId} RETURNING registration`;
+  return rows.length ? {ok:true, registration:rows[0].registration} : {error:'You do not hold this aircraft.'};
 }

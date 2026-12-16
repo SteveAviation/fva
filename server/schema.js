@@ -40,5 +40,11 @@ export const SCHEMA = [
     filed_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
     reviewed_at TIMESTAMPTZ
   )`,
-  `CREATE INDEX IF NOT EXISTS pireps_pilot ON pireps (pilot_id, filed_at DESC)`
+  `CREATE INDEX IF NOT EXISTS pireps_pilot ON pireps (pilot_id, filed_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS aircraft (
+    id BIGSERIAL PRIMARY KEY, registration TEXT NOT NULL UNIQUE, model TEXT NOT NULL, location TEXT NOT NULL DEFAULT 'Unknown',
+    status TEXT NOT NULL DEFAULT 'AT HUB' CHECK (status IN ('AT HUB','FERRY','IN FLIGHT','MAINTENANCE')),
+    assigned_pilot_id INTEGER REFERENCES pilots(id) ON DELETE SET NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS aircraft_registration_lower ON aircraft (lower(registration))`
 ];
