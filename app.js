@@ -114,7 +114,8 @@
   // File a PIREP: form and estimated reward
   var fp = $('#fp');
   var v = function (n) { return fp.elements[n].value; };
-  $('[name=aircraft]').insertAdjacentHTML('beforeend', F.fleet.map(function (a) { return '<option>' + a + '</option>'; }).join(''));
+  async function loadAircraftOptions() { var fleet = await DB.listAircraft(); $('[name=aircraft]').innerHTML = '<option value="">Select aircraft…</option>' + fleet.map(function(a){return '<option value="'+esc(a.registration)+'">'+esc(a.registration+' · '+a.model)+'</option>';}).join(''); }
+  loadAircraftOptions();
   var NOTES = {
     casual: 'Casual mode builds rank hours only — no Aurora Points, Logistic Coins or on-time bonus. Switch the flight type to Career or Cargo to earn rewards.',
     career: 'Career mode earns Aurora Points by haul length once your report is approved. Filing on time adds a flat haul bonus.',
@@ -152,6 +153,29 @@
     fp.reset(); await render(); location.hash = '#logbook'; toast('PIREP submitted');
   });
 
+  // Live aircraft fleet
+  async function renderFleet() {
+    var me = await DB.getPilot(), rows = await DB.listAircraft();
+    $('#fleet-admin').hidden = !me.staff;
+    $('#fleet-list').innerHTML = rows.length ? rows.map(function(a){
+      var mine = String(a.assigned_pilot_id) === String(me.id);
+      var state = a.status === 'FERRY' ? 'FERRY 1.5×' : a.status;
+      var actions = me.staff ? '<div class="fleet-line"></div><div class="fleet-assigned"><span>Admin controls</span><span><button class="fleet-edit" data-edit="'+esc(a.id)+'">Edit</button> <button class="fleet-delete" data-delete="'+esc(a.id)+'">Delete</button></span></div>' : '';
+      var assignment = a.assigned_to ? '<div class="fleet-assigned"><span>Assigned · <strong>'+esc(a.assigned_to)+'</strong></span>'+(mine?'<button class="fleet-release" data-release="'+esc(a.registration)+'">Release</button>':'')+'</div>' : '<button class="fleet-action" data-assign="'+esc(a.registration)+'" '+(['MAINTENANCE','IN FLIGHT'].indexOf(a.status)>=0?'disabled':'')+'>Assign to me</button>';
+      return '<article class="fleet-card"><div class="fleet-head"><span class="fleet-reg">'+esc(a.registration)+'</span><span class="fleet-state '+(a.status==='FERRY'?'ferry':a.status==='MAINTENANCE'?'maintenance':'')+'">'+esc(state)+'</span></div><div class="fleet-model">'+esc(a.model)+'</div><div class="fleet-meta">Currently at<strong>'+esc(a.location)+'</strong></div><div class="fleet-line"></div>'+assignment+actions+'</article>';
+    }).join('') : '<div class="empty">No aircraft have been added yet. An administrator must add aircraft to the fleet first.</div>';
+    await loadAircraftOptions();
+  }
+  $('#fleet-list').addEventListener('click', async function(e){
+    var b=e.target.closest('button'); if(!b)return; var res;
+    if(b.dataset.assign) res=await DB.assignAircraft(b.dataset.assign);
+    else if(b.dataset.release) res=await DB.releaseAircraft(b.dataset.release);
+    else if(b.dataset.delete && confirm('Delete this aircraft from the fleet?')) res=await DB.deleteAircraft(b.dataset.delete);
+    else if(b.dataset.edit){ var row=(await DB.listAircraft()).find(function(x){return x.id===b.dataset.edit}); if(!row)return; var reg=prompt('Registration',row.registration); if(reg===null)return; var model=prompt('Aircraft model',row.model); if(model===null)return; var loc=prompt('Current location',row.location); if(loc===null)return; var status=prompt('Status: AT HUB, FERRY, IN FLIGHT, MAINTENANCE',row.status); if(status===null)return; res=await DB.updateAircraft({id:row.id,registration:reg,model:model,location:loc,status:status}); }
+    if(res){ if(!res.ok)toast(res.error); else toast('Fleet updated'); await renderFleet(); }
+  });
+  $('#aircraft-form').addEventListener('submit',async function(e){e.preventDefault();var f=e.currentTarget,err=$('#fleet-error'),btn=f.querySelector('button');err.textContent='';btn.disabled=true;var res=await DB.addAircraft({registration:f.registration.value,model:f.model.value,location:f.location.value,status:f.status.value});btn.disabled=false;if(!res.ok){err.textContent=res.error;return;}f.reset();toast('Aircraft added');await renderFleet();});
+
   // Glass menu
   var menu = $('#menu'), scrim = $('#scrim');
   function show(on) {
@@ -185,7 +209,7 @@
   });
 
   // Routes: #login, #dashboard, #ranks, #logbook, #file-pirep
-  var views = ['login', 'dashboard', 'ranks', 'logbook', 'file-pirep'];
+  var views = ['login', 'dashboard', 'ranks', 'logbook', 'file-pirep', 'fleet'];
   async function route() {
     var h = (location.hash || '').slice(1), s = await DB.session();
     if (views.indexOf(h) < 0) h = s ? 'dashboard' : 'login';
@@ -196,6 +220,7 @@
     $$('.nav a[data-v]').forEach(function (a) { a.classList.toggle('on', a.dataset.v === h); });
     show(false); scrollTo(0, 0);
     if (h !== 'login') render();
+    if (h === 'fleet') renderFleet();
   }
   addEventListener('hashchange', route);
 

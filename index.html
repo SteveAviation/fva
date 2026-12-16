@@ -81,6 +81,26 @@
   <section class="panelc"><h3>Finnair Plus tiers</h3><p class="sub">Cosmetic status from your Aurora-Points balance.</p><div id="tiers"></div></section>
 </main>
 
+
+<main id="v-fleet" hidden>
+  <p class="kick">Operations</p>
+  <h2 class="pg">Aircraft Fleet</h2>
+  <p class="lead">View the live fleet, see where aircraft are located and assign an available aircraft to yourself.</p>
+  <section class="fleet-admin" id="fleet-admin" hidden>
+    <h3>Add Aircraft</h3>
+    <form id="aircraft-form" class="aircraft-form">
+      <label>Registration<input name="registration" placeholder="OH-LWA" maxlength="12" required></label>
+      <label>Aircraft model<input name="model" placeholder="Airbus A350-900" maxlength="80" required></label>
+      <label>Current location<input name="location" placeholder="Helsinki (EFHK)" maxlength="80" required></label>
+      <label>Status<select name="status"><option>AT HUB</option><option>FERRY</option><option>IN FLIGHT</option><option>MAINTENANCE</option></select></label>
+      <button class="go" type="submit">Add aircraft</button>
+      <p class="err" id="fleet-error" role="alert"></p>
+    </form>
+    <p class="fleet-hint">Only staff administrators can add, edit or remove aircraft. The fleet starts empty.</p>
+  </section>
+  <div id="fleet-list" class="fleet-list"><div class="empty">Loading fleet…</div></div>
+</main>
+
 <main id="v-logbook" hidden>
   <p class="kick">Flight history</p>
   <h2 class="pg">Logbook</h2>
@@ -136,7 +156,7 @@
     <a href="#dashboard" data-v="dashboard">Dashboard</a>
     <a href="#logbook" data-v="logbook">Logbook</a>
     <a href="#" data-soon>Routes</a>
-    <a href="#" data-soon>Fleet</a>
+    <a href="#fleet" data-v="fleet">Fleet</a>
     <a href="#ranks" data-v="ranks">Ranks</a>
   </nav>
   <div class="mfoot"><button class="reset" id="out" type="button">Sign out</button></div>

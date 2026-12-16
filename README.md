@@ -38,15 +38,27 @@ No secret is stored in the code. The database address and the bot keys are read 
 - `/register` in Discord opens a private form for a username and a passcode, then the same username and passcode sign in on the website.
 - `/pirep` files a flight (flight number, from, to, aircraft, type, hours, minutes). It appears in the Logbook as pending.
 - `/logbook` shows the last five flights. `/passcode` sets a new passcode.
+- `/fleet` publicly lists aircraft. `/aircraft-assign` and `/aircraft-release` publicly announce assignments. `/aircraft-add` is staff-only.
+- The website Fleet page has the same card-style workflow. Staff can add, edit and delete aircraft; the fleet starts empty. Pilots can only assign/release aircraft for themselves.
 
-Points are worked out on the server from `config.js`, so editing the fleet, ranks or points there changes both the website and the bot (run the setup page again after changing the fleet so the Discord aircraft list updates).
+Points are worked out on the server from `config.js`, so editing the fleet, ranks or points there changes both the website and the bot (aircraft are stored in the database and sync immediately between the website and Discord).
+
+## Adding aircraft and making someone staff
+
+The fleet starts empty. First make an administrator using the SQL below, then sign in to the website and open Menu > Fleet to add aircraft, or use `/aircraft-add` in Discord.
 
 ## Making someone staff
 
-Staff see Approve / Reject on pending PIREPs in the Logbook. In the Neon SQL Editor:
+Staff see Add Aircraft and fleet edit/delete controls, as well as Approve / Reject on pending PIREPs in the Logbook. In the Neon SQL Editor:
 
     UPDATE pilots SET is_staff = true WHERE lower(username) = lower('YourUsername');
 
 ## Local testing
 
 The `/api` folder needs Vercel: `npm i -g vercel`, `vercel link`, `vercel env pull .env.local`, `vercel dev`. Opening index.html directly shows the pages but cannot sign in.
+
+
+### Public Discord registration welcome
+- `/register` still opens a private form. The username and passcode are never posted publicly.
+- After successful registration, the bot posts a public welcome message in the channel where `/register` was used. The welcome message contains only the pilot username and a welcome notice; it does not contain the passcode.
+- Registration errors and account/passcode management responses remain private.

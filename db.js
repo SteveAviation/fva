@@ -37,6 +37,12 @@
     reviewPirep: async function (id, status) {
       var r = await call('reviewPirep', { id: id, status: status });
       return r.status === 200 ? { ok: true } : { ok: false, error: r.data.error };
-    }
+    },
+    listAircraft: async function () { var r = await call('listAircraft'); return r.status === 200 ? r.data.aircraft : []; },
+    assignAircraft: async function (registration) { var r = await call('assignAircraft',{registration:registration}); return r.status === 200 ? {ok:true} : {ok:false,error:r.data.error}; },
+    releaseAircraft: async function (registration) { var r = await call('releaseAircraft',{registration:registration}); return r.status === 200 ? {ok:true} : {ok:false,error:r.data.error}; },
+    addAircraft: async function (data) { var r = await call('addAircraft',data); return r.status === 200 ? {ok:true} : {ok:false,error:r.data.error}; },
+    updateAircraft: async function (data) { var r = await call('updateAircraft',data); return r.status === 200 ? {ok:true} : {ok:false,error:r.data.error}; },
+    deleteAircraft: async function (id) { var r = await call('deleteAircraft',{id:id}); return r.status === 200 ? {ok:true} : {ok:false,error:r.data.error}; }
   };
 })();
